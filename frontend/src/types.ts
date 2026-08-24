@@ -1695,6 +1695,8 @@ export interface PersonListParams {
     distinct_id?: string
     include_total?: boolean // PostHog 3000-only
     limit?: number
+    /** Names the ClickHouse query so `api.cancelQuery` can stop it. Up to 64 chars from [A-Za-z0-9-]. */
+    client_query_id?: string
 }
 
 export type SearchableEntity =
