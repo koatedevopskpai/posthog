@@ -545,8 +545,8 @@ class RedshiftDestinationConfigSerializer(serializers.Serializer):
     mode = serializers.ChoiceField(
         choices=["INSERT", "COPY"],
         required=False,
-        default="INSERT",
-        help_text="How rows reach Redshift: batched INSERT statements, or COPY from files staged in S3.",
+        default="COPY",
+        help_text="How rows reach Redshift: COPY from files staged in S3 (default), or batched INSERT statements.",
     )
     copy_inputs = RedshiftCopyInputsSerializer(
         required=False,
@@ -1566,7 +1566,7 @@ class BatchExportSerializer(serializers.ModelSerializer):
                         "set it to the cluster or workgroup endpoint."
                     )
 
-            mode = merged_config.get("mode")
+            mode = merged_config.get("mode") or "COPY"
 
             if mode == "COPY":
                 copy_inputs = merged_config.get("copy_inputs", {})

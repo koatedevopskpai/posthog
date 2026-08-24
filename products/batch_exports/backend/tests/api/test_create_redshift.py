@@ -28,6 +28,12 @@ pytestmark = [
             None,
             status.HTTP_201_CREATED,
         ),
+        # Mode defaults to 'COPY', which requires 'copy_inputs'
+        (
+            None,
+            None,
+            status.HTTP_400_BAD_REQUEST,
+        ),
         (
             "COPY",
             {
@@ -224,7 +230,7 @@ def test_create_redshift_batch_export_with_aws_integration(client: HttpClient, t
             "type": "Redshift",
             # No user/password inline: credentials come from the integration. Only the
             # cluster endpoint stays in the config.
-            "config": {"database": "my-db", "host": "8.8.8.8"},
+            "config": {"database": "my-db", "host": "8.8.8.8", "mode": "INSERT"},
             "integration": integration.pk,
         },
     }
@@ -251,7 +257,7 @@ def test_create_redshift_batch_export_with_plain_integration(client: HttpClient,
         "destination": {
             "type": "Redshift",
             # Plain Redshift integrations store the host themselves, so none is needed here.
-            "config": {"database": "my-db"},
+            "config": {"database": "my-db", "mode": "INSERT"},
             "integration": integration.pk,
         },
     }

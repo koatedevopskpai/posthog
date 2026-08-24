@@ -822,6 +822,7 @@ def test_create_redshift_batch_export_fails_with_invalid_host(
             "host": host,
             "schema": "public",
             "table_name": "my_events",
+            "mode": "INSERT",
         },
     }
 

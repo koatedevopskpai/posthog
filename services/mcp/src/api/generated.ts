@@ -11902,7 +11902,7 @@ export namespace Schemas {
        * * `varchar` - varchar
        * * `super` - super */
       properties_data_type?: PropertiesDataTypeEnum;
-      /** How rows reach Redshift: batched INSERT statements, or COPY from files staged in S3.
+      /** How rows reach Redshift: COPY from files staged in S3 (default), or batched INSERT statements.
        *
        * * `INSERT` - INSERT
        * * `COPY` - COPY */

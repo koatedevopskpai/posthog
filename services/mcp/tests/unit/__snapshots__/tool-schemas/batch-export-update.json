@@ -480,8 +480,8 @@
                                     "type": "string"
                                 },
                                 "mode": {
-                                    "default": "INSERT",
-                                    "description": "How rows reach Redshift: batched INSERT statements, or COPY from files staged in S3.\n\n* `INSERT` - INSERT\n* `COPY` - COPY",
+                                    "default": "COPY",
+                                    "description": "How rows reach Redshift: COPY from files staged in S3 (default), or batched INSERT statements.\n\n* `INSERT` - INSERT\n* `COPY` - COPY",
                                     "enum": ["INSERT", "COPY"],
                                     "type": "string"
                                 },

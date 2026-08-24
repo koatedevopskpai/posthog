@@ -46,7 +46,7 @@ export const batchExportsCreateBodyDestinationOneEightConfigSchemaDefault = `pub
 export const batchExportsCreateBodyDestinationOneEightConfigTableNameDefault = `events`
 export const batchExportsCreateBodyDestinationOneEightConfigPortDefault = 5439
 export const batchExportsCreateBodyDestinationOneEightConfigPropertiesDataTypeDefault = `varchar`
-export const batchExportsCreateBodyDestinationOneEightConfigModeDefault = `INSERT`
+export const batchExportsCreateBodyDestinationOneEightConfigModeDefault = `COPY`
 export const batchExportsCreateBodyOffsetDayMin = 0
 export const batchExportsCreateBodyOffsetDayMax = 6
 
@@ -380,7 +380,7 @@ export const BatchExportsCreateBody = /* @__PURE__ */ zod
                                     .describe('\* `INSERT` - INSERT\n\* `COPY` - COPY')
                                     .default(batchExportsCreateBodyDestinationOneEightConfigModeDefault)
                                     .describe(
-                                        'How rows reach Redshift: batched INSERT statements, or COPY from files staged in S3.\n\n\* `INSERT` - INSERT\n\* `COPY` - COPY'
+                                        'How rows reach Redshift: COPY from files staged in S3 (default), or batched INSERT statements.\n\n\* `INSERT` - INSERT\n\* `COPY` - COPY'
                                     ),
                                 copy_inputs: zod
                                     .object({
@@ -497,7 +497,7 @@ export const batchExportsPartialUpdateBodyDestinationOneEightConfigSchemaDefault
 export const batchExportsPartialUpdateBodyDestinationOneEightConfigTableNameDefault = `events`
 export const batchExportsPartialUpdateBodyDestinationOneEightConfigPortDefault = 5439
 export const batchExportsPartialUpdateBodyDestinationOneEightConfigPropertiesDataTypeDefault = `varchar`
-export const batchExportsPartialUpdateBodyDestinationOneEightConfigModeDefault = `INSERT`
+export const batchExportsPartialUpdateBodyDestinationOneEightConfigModeDefault = `COPY`
 export const batchExportsPartialUpdateBodyOffsetDayMin = 0
 export const batchExportsPartialUpdateBodyOffsetDayMax = 6
 
@@ -835,7 +835,7 @@ export const BatchExportsPartialUpdateBody = /* @__PURE__ */ zod
                                     .describe('\* `INSERT` - INSERT\n\* `COPY` - COPY')
                                     .default(batchExportsPartialUpdateBodyDestinationOneEightConfigModeDefault)
                                     .describe(
-                                        'How rows reach Redshift: batched INSERT statements, or COPY from files staged in S3.\n\n\* `INSERT` - INSERT\n\* `COPY` - COPY'
+                                        'How rows reach Redshift: COPY from files staged in S3 (default), or batched INSERT statements.\n\n\* `INSERT` - INSERT\n\* `COPY` - COPY'
                                     ),
                                 copy_inputs: zod
                                     .object({

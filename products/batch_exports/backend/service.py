@@ -444,7 +444,7 @@ class RedshiftBatchExportInputs(BaseBatchExportInputs):
     table_name: str = "events"
     port: int = 5439
     properties_data_type: str = "varchar"
-    mode: typing.Literal["COPY", "INSERT"] = "INSERT"
+    mode: typing.Literal["COPY", "INSERT"] = "COPY"
     copy_inputs: RedshiftCopyInputs | None = None
 
     def __post_init__(self):
