@@ -18,6 +18,7 @@ from products.warehouse_sources.backend.models.credential import (
     DataWarehouseCredential,
     get_or_create_datawarehouse_credential,
 )
+from products.warehouse_sources.backend.models.external_data_destination import ExternalDataDestination
 from products.warehouse_sources.backend.models.external_data_job import ExternalDataJob, get_latest_run_if_exists
 from products.warehouse_sources.backend.models.external_data_schema import (
     ExternalDataSchema,
@@ -66,6 +67,7 @@ __all__ = [
     "DataWarehouseCredential",
     "DataWarehouseTable",
     "DataWarehouseTableColumns",
+    "ExternalDataDestination",
     "ExternalDataJob",
     "ExternalDataSchema",
     "ExternalDataSource",
