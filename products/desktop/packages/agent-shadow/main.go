@@ -28,9 +28,6 @@ type healthResponse struct {
 type bootSnapshot struct {
 	ContractVersion int            `json:"contractVersion"`
 	BootID          string         `json:"bootId"`
-	State           string         `json:"state"`
-	CurrentPhase    string         `json:"currentPhase,omitempty"`
-	FailedPhase     string         `json:"failedPhase,omitempty"`
 	TotalMS         int            `json:"totalMs"`
 	PhasesMS        map[string]int `json:"phasesMs"`
 }

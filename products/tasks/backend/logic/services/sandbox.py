@@ -576,7 +576,6 @@ class SandboxBase(ABC):
             return None
 
     def _read_health_boot_phases_ms(self, port: int) -> dict[str, int]:
-        """Read the allowlisted, content-free phase timings exposed by new agent servers."""
         try:
             result = self.execute(f"curl -s --max-time 5 http://localhost:{port}/health", timeout_seconds=10)
             payload = json.loads(result.stdout or "{}")

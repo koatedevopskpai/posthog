@@ -21,10 +21,6 @@ export interface AgentBootSnapshot {
   phasesMs: Partial<Record<AgentBootPhase, number>>;
 }
 
-/**
- * Monotonic, content-free timing for the user-visible agent boot contract.
- * A tracker belongs to one session initialization attempt.
- */
 export class AgentBootTracker {
   private readonly startedAt = performance.now();
   private state: AgentBootState = "starting";
@@ -84,7 +80,7 @@ export class AgentBootTracker {
 
   private fail(): void {
     this.state = "failed";
-    this.failedPhase = this.currentPhase;
+    if (this.currentPhase) this.failedPhase = this.currentPhase;
   }
 
   private finishCurrentPhase(): void {

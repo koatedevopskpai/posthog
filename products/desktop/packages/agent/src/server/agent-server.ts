@@ -2044,9 +2044,6 @@ export class AgentServer {
         ];
           return [preparedNativeResume, preparedMcpServers] as const;
         } finally {
-          // Always consume the checkout result — on the success path this is the
-          // intended await; on a throw it ensures the in-flight checkout settles
-          // instead of mutating the tree in the background.
           if (existingPrCheckoutPromise) {
             this.logExistingPrCheckoutResult(
               prUrl,
@@ -2080,8 +2077,6 @@ export class AgentServer {
               warm: nativeResume.warm,
             });
           } catch (error) {
-            // resumeState is still loaded, so the summary resume path takes over
-            // on the fresh session below.
             this.logger.warn("Native resume failed; starting a fresh session", {
               sessionId: nativeResume.sessionId,
               error: error instanceof Error ? error.message : String(error),

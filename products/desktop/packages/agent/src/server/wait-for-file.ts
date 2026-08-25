@@ -11,7 +11,6 @@ export interface WaitForFileResult {
   timedOut: boolean;
 }
 
-/** Wait for a sentinel via filesystem notification, with polling as a fallback. */
 export async function waitForFile(
   path: string,
   { timeoutMs, fallbackPollMs = 100 }: WaitForFileOptions,
@@ -53,10 +52,9 @@ export async function waitForFile(
         watcher = undefined;
       });
     } catch {
-      // Some mounted filesystems do not support watch. The interval remains.
+      watcher = undefined;
     }
 
-    // Close the check-to-subscribe race.
     check();
   });
 }

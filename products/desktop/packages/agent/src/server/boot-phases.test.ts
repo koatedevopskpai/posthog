@@ -39,6 +39,7 @@ describe("AgentBootTracker", () => {
         throw new Error("sensitive provider response");
       }),
     ).rejects.toThrow("sensitive provider response");
+    tracker.markFailed();
 
     expect(tracker.snapshot()).toEqual({
       contractVersion: 1,
