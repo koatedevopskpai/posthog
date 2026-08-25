@@ -13,6 +13,7 @@ from products.tasks.backend.temporal.process_task.activities.start_agent_server 
     _launch_agent_shadow,
     _LaunchParams,
     _network_enforcement_observation,
+    _read_agent_shadow_result,
     _record_boot_total,
     _resolve_protected_base_branch,
     await_agent_server_ready,
@@ -434,6 +435,36 @@ def test_agent_shadow_launches_without_credentials(mocker) -> None:
     assert "/usr/local/bin/agent-shadow" in command
     assert "--boot-id run-id" in command
     assert "POSTHOG" not in command
+
+
+def test_agent_shadow_result_is_allowlisted(mocker) -> None:
+    sandbox = mocker.Mock(id="sandbox-id")
+    sandbox.execute.return_value = ExecutionResult(
+        stdout=(
+            'launched\n{"contractVersion":1,"bootId":"run-id","outcome":"ready",'
+            '"observedReadyMs":120,"productionReadyMs":100,"secret":"ignored"}\n'
+        ),
+        stderr="",
+        exit_code=0,
+    )
+
+    assert _read_agent_shadow_result(sandbox, "run-id") == {
+        "launched": True,
+        "outcome": "ready",
+        "observed_ready_ms": 120,
+        "production_ready_ms": 100,
+    }
+
+
+def test_agent_shadow_result_rejects_another_boot(mocker) -> None:
+    sandbox = mocker.Mock(id="sandbox-id")
+    sandbox.execute.return_value = ExecutionResult(
+        stdout='launched\n{"contractVersion":1,"bootId":"other-run","outcome":"ready"}\n',
+        stderr="",
+        exit_code=0,
+    )
+
+    assert _read_agent_shadow_result(sandbox, "run-id") == {"launched": True}
 
 
 @pytest.mark.django_db
