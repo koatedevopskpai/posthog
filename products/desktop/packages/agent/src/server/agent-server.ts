@@ -87,8 +87,6 @@ import {
   parsePrRepository,
   wasCreatedByThisRun,
 } from "../pr-url-detector";
-import { AgentBootTracker } from "./boot-phases";
-import { waitForFile } from "./wait-for-file";
 import {
   formatConversationForResume,
   type ResumeState,
@@ -112,6 +110,7 @@ import { resolveGatewayProduct, resolveGatewayTarget } from "../utils/gateway";
 import { resolveGithubToken } from "../utils/github-token";
 import { Logger } from "../utils/logger";
 import { logAgentshRuntimeInfo } from "./agentsh-runtime";
+import { AgentBootTracker } from "./boot-phases";
 import {
   normalizeCloudPromptContent,
   promptBlocksToText,
@@ -131,6 +130,7 @@ import {
   validateCommandParams,
 } from "./schemas";
 import type { AgentServerConfig, ClaudeCodeConfig } from "./types";
+import { waitForFile } from "./wait-for-file";
 
 const agentErrorClassificationSchema = z.enum([
   "upstream_stream_terminated",
@@ -1765,11 +1765,14 @@ export class AgentServer {
           this.posthogAPI
             .getTaskRun(payload.task_id, payload.run_id)
             .catch((err) => {
-              this.logger.debug("Failed to fetch task run for session context", {
-                taskId: payload.task_id,
-                runId: payload.run_id,
-                error: err,
-              });
+              this.logger.debug(
+                "Failed to fetch task run for session context",
+                {
+                  taskId: payload.task_id,
+                  runId: payload.run_id,
+                  error: err,
+                },
+              );
               return null;
             }),
           this.fetchTaskForSessionContext(payload.task_id),
@@ -2023,25 +2026,28 @@ export class AgentServer {
       "session_dependencies",
       async () => {
         try {
-        await this.installSkillBundleArtifacts(
-          payload.task_id,
-          payload.run_id,
-          this.getArtifactsById(preTaskRun?.artifacts, pendingUserArtifactIds),
-        );
+          await this.installSkillBundleArtifacts(
+            payload.task_id,
+            payload.run_id,
+            this.getArtifactsById(
+              preTaskRun?.artifacts,
+              pendingUserArtifactIds,
+            ),
+          );
 
           const preparedNativeResume = await this.prepareNativeResume(
-          payload,
-          posthogAPI,
-          preTaskRun,
-          runtimeAdapter,
-          sessionCwd,
-          initialPermissionMode,
-        );
+            payload,
+            posthogAPI,
+            preTaskRun,
+            runtimeAdapter,
+            sessionCwd,
+            initialPermissionMode,
+          );
 
           const preparedMcpServers: McpServerConnection[] = [
-          ...(this.config.mcpServers ?? []),
-          ...(await this.startMcpRelayServer()),
-        ];
+            ...(this.config.mcpServers ?? []),
+            ...(await this.startMcpRelayServer()),
+          ];
           return [preparedNativeResume, preparedMcpServers] as const;
         } finally {
           if (existingPrCheckoutPromise) {
