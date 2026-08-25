@@ -9,6 +9,9 @@ from products.tasks.backend.logic.services.workflow_tasks import (
     WorkflowTaskLimitExceeded,
     WorkflowTaskOriginKeyConflict,
     WorkflowTaskOwnerIneligible,
+    WorkflowTaskRateCapped,
+    WorkflowTaskTeamRateCapped,
+    WorkflowTaskUsageLimited,
     create_workflow_task,
 )
 
@@ -17,5 +20,8 @@ __all__ = [
     "WorkflowTaskLimitExceeded",
     "WorkflowTaskOriginKeyConflict",
     "WorkflowTaskOwnerIneligible",
+    "WorkflowTaskRateCapped",
+    "WorkflowTaskTeamRateCapped",
+    "WorkflowTaskUsageLimited",
     "create_workflow_task",
 ]
