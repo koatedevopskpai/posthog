@@ -155,6 +155,11 @@ Tracked after sandbox and agent server are provisioned.
 | `agent_launch_ms`       | `int`  | Agent server launch time                                  |
 | `agent_ready_wait_ms`   | `int`  | Time spent waiting for the agent server                   |
 | `agent_session_init_ms` | `int`  | Agent session initialization time                         |
+| `agent_context_fetch_ms` | `int` | Task and run context fetch time inside agent-server       |
+| `agent_acp_initialize_ms` | `int` | ACP process handshake time                                |
+| `agent_repository_ready_ms` | `int` | Time waiting on the repository-ready barrier           |
+| `agent_session_dependencies_ms` | `int` | Skill, resume, relay, and PR checkout preparation   |
+| `agent_session_create_ms` | `int` | ACP session creation or resumption time                  |
 
 ### Modal VM rollout payload
 
