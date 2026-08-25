@@ -1,4 +1,8 @@
-from django.db import InterfaceError, OperationalError
+from django.db import (
+    Error as DjangoDBError,
+    InterfaceError,
+    OperationalError,
+)
 
 # Substrings identifying transient Postgres failures. pgbouncer kills queries that wait too long
 # for a backend connection with `query_wait_timeout`, and surfaces dropped/reset backend
@@ -42,12 +46,24 @@ _TRANSIENT_DB_ERROR_MARKERS = (
 # through to the message markers above.
 _TRANSIENT_SQLSTATE_PREFIXES = ("57P",)
 
+# 25006 (read_only_sql_transaction): the writer connection briefly serves from a standby, e.g.
+# mid Aurora/Postgres failover before the pooler reconnects to the new primary. Self-heals once
+# a fresh connection reaches the real writer, same shape as the 57P class above. Django maps
+# psycopg's ReadOnlySqlTransaction to InternalError, not OperationalError/InterfaceError, so this
+# is checked independently of the exception class below. An exact code, not a class-25 prefix:
+# sibling code 25P02 (in_failed_sql_transaction) means a prior statement in the same transaction
+# already failed, which isn't a self-healing infra condition and must keep reaching error tracking.
+_TRANSIENT_SQLSTATE_CODES = ("25006",)
+
 
 def is_transient_db_error(error: BaseException) -> bool:
-    if not isinstance(error, OperationalError | InterfaceError):
+    if not isinstance(error, DjangoDBError):
         return False
     sqlstate = getattr(error.__cause__, "sqlstate", None)
-    if isinstance(sqlstate, str) and sqlstate.startswith(_TRANSIENT_SQLSTATE_PREFIXES):
-        return True
+    if isinstance(sqlstate, str):
+        if sqlstate in _TRANSIENT_SQLSTATE_CODES or sqlstate.startswith(_TRANSIENT_SQLSTATE_PREFIXES):
+            return True
+    if not isinstance(error, OperationalError | InterfaceError):
+        return False
     message = str(error)
     return any(marker in message for marker in _TRANSIENT_DB_ERROR_MARKERS)

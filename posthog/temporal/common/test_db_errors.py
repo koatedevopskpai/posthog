@@ -1,6 +1,6 @@
 import pytest
 
-from django.db import InterfaceError, OperationalError
+from django.db import InterfaceError, InternalError, OperationalError
 
 from posthog.temporal.common.db_errors import is_transient_db_error
 
@@ -43,14 +43,21 @@ def test_is_transient_db_error_by_message(error: BaseException, expected: bool) 
 
 
 @pytest.mark.parametrize(
-    "sqlstate,expected",
+    "error_cls,sqlstate,expected",
     [
-        ("57P03", True),  # cannot_connect_now (server starting up/shutting down)
-        ("3D000", False),  # invalid_catalog_name — persistent misconfiguration
-        ("08P01", False),  # protocol_violation — shared with genuine protocol bugs, so message-only
+        (OperationalError, "57P03", True),  # cannot_connect_now (server starting up/shutting down)
+        (OperationalError, "3D000", False),  # invalid_catalog_name — persistent misconfiguration
+        (OperationalError, "08P01", False),  # protocol_violation — shared with genuine protocol bugs
+        # read_only_sql_transaction: Django wraps psycopg's ReadOnlySqlTransaction as InternalError,
+        # not OperationalError/InterfaceError, so this exercises the class-independent sqlstate path.
+        (InternalError, "25006", True),
+        # in_failed_sql_transaction shares class 25 with the code above but means a prior statement
+        # in the same transaction already failed — not a self-healing infra condition. Guards
+        # against widening the match to the whole class-25 prefix instead of the exact code.
+        (InternalError, "25P02", False),
     ],
 )
-def test_is_transient_db_error_by_sqlstate(sqlstate: str, expected: bool) -> None:
-    error = OperationalError("some driver-specific message")
+def test_is_transient_db_error_by_sqlstate(error_cls: type[Exception], sqlstate: str, expected: bool) -> None:
+    error = error_cls("some driver-specific message")
     error.__cause__ = _WithSqlstate(sqlstate)
     assert is_transient_db_error(error) is expected
