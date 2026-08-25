@@ -56,6 +56,21 @@ locals {
       # mismatch here doesn't break math.
       sample_rate = 0.01
     }
+    persons_list = {
+      # Lower target than the rest of this map on purpose. Person search fails about 4% of
+      # the time today, because the search block scans person_distinct_ids with leading
+      # wildcards and hits the 60s ClickHouse limit. A 99.95 target would read as an 80x
+      # burn and flatten every other operation on the chart. 99 is what the search work is
+      # meant to reach, so the tile carries signal now and should trend to zero burn.
+      # Raise it once the query and palette fixes land.
+      name    = "Persons list"
+      slo     = 99.0 # error budget = 1%
+      regions = ["US", "EU"]
+      # Match this to PERSONS_LIST_SLO_SAMPLE_RATE in posthog/settings/web.py. Ten times the
+      # query service rate: this endpoint is lower volume and its slow tail is the point of
+      # the measurement. Documentation only, same as above.
+      sample_rate = 0.1
+    }
   }
 
   # ---------------------------------------------------------------------------
